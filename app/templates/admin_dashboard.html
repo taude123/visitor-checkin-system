@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Admin Dashboard
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body class="dashboard-body">
+
+
+<div class="dashboard-layout">
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+
+        <div class="sidebar-brand">
+
+            <div class="sidebar-logo">
+                V
+            </div>
+
+            <div>
+
+                <h2>
+                    VisitorFlow
+                </h2>
+
+                <p>
+                    Admin Panel
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-menu">
+
+            <a
+                href="{{ url_for('main.admin_dashboard') }}"
+                class="active"
+            >
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.add_visitor') }}">
+                Add Visitor
+            </a>
+
+            <a href="{{ url_for('main.check_in_out') }}">
+                Check In / Out
+            </a>
+
+            <a href="{{ url_for('main.visit_logs') }}">
+                Visit Logs
+            </a>
+
+            <a href="{{ url_for('main.users') }}">
+                Users
+            </a>
+
+            <a href="{{ url_for('main.reports') }}">
+                Reports
+            </a>
+
+        </nav>
+
+
+        <a
+            href="{{ url_for('auth.logout') }}"
+            class="sidebar-logout"
+        >
+            Logout
+        </a>
+
+
+    </aside>
+
+
+
+    <!-- MAIN -->
+
+    <main class="dashboard-main">
+
+
+        <div class="topbar">
+
+
+            <div>
+
+                <p>
+                    Welcome back, {{ current_user.name }}
+                </p>
+
+            </div>
+
+
+            <div class="admin-profile">
+
+
+                <div class="admin-avatar">
+
+                    {{ current_user.name[0] }}
+
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        {{ current_user.name }}
+                    </strong>
+
+                    <span>
+                        Admin
+                    </span>
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+
+            <div class="stat-card">
+
+                <p>
+                    Total Visitors
+                </p>
+
+                <h2>
+                    {{ visitors|length }}
+                </h2>
+
+                <span>
+                    All visitor records
+                </span>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>
+                    Currently Inside
+                </p>
+
+                <h2>
+
+                    {{ visitors
+                       |selectattr("status", "equalto", "checked_in")
+                       |list
+                       |length }}
+
+                </h2>
+
+                <span>
+                    Active visitors
+                </span>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>
+                    Total Users
+                </p>
+
+                <h2>
+                    {{ users|length }}
+                </h2>
+
+                <span>
+                    System users
+                </span>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>
+                    Visit Logs
+                </p>
+
+                <h2>
+                    {{ logs|length }}
+                </h2>
+
+                <span>
+                    Recorded activities
+                </span>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- VISITORS -->
+
+        <section class="visitor-panel">
+
+
+            <div class="visitor-panel-header">
+
+
+                <div>
+
+                    <h2>
+                        Recent Visitors
+                    </h2>
+
+                    <p>
+                        Visitor records stored in the system.
+                    </p>
+
+                </div>
+
+
+                <a
+                    href="{{ url_for('main.add_visitor') }}"
+                    class="new-visitor-btn"
+                >
+                    + New Visitor
+                </a>
+
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+
+                <table class="visitor-table">
+
+
+                    <thead>
+
+                    <tr>
+
+                        <th>
+                            Name
+                        </th>
+
+                        <th>
+                            Host
+                        </th>
+
+                        <th>
+                            Purpose
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Check In
+                        </th>
+
+                        <th>
+                            Check Out
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+
+                    {% for visitor in visitors %}
+
+
+                    <tr>
+
+
+                        <td>
+                            {{ visitor.name }}
+                        </td>
+
+
+                        <td>
+                            {{ visitor.host.name }}
+                        </td>
+
+
+                        <td>
+                            {{ visitor.purpose }}
+                        </td>
+
+
+                        <td>
+
+                            {{ visitor.status
+                               |replace("_", " ")
+                               |title }}
+
+                        </td>
+
+
+                        <td>
+
+
+                            {% if visitor.check_in_time %}
+
+                            {{ visitor.check_in_time.strftime("%I:%M %p") }}
+
+                            {% else %}
+
+                            -
+
+                            {% endif %}
+
+
+                        </td>
+
+
+                        <td>
+
+
+                            {% if visitor.check_out_time %}
+
+                            {{ visitor.check_out_time.strftime("%I:%M %p") }}
+
+                            {% else %}
+
+                            -
+
+                            {% endif %}
+
+
+                        </td>
+
+
+                    </tr>
+
+
+                    {% else %}
+
+
+                    <tr>
+
+                        <td colspan="6">
+
+                            No visitors found.
+
+                        </td>
+
+                    </tr>
+
+
+                    {% endfor %}
+
+
+                    </tbody>
+
+
+                </table>
+
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- RECENT ACTIVITY -->
+
+        <section
+            class="visitor-panel"
+            style="margin-top: 25px;"
+        >
+
+
+            <div class="visitor-panel-header">
+
+
+                <div>
+
+                    <h2>
+                        Recent Activity
+                    </h2>
+
+                    <p>
+                        Latest visitor actions.
+                    </p>
+
+                </div>
+
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+
+                <table class="visitor-table">
+
+
+                    <thead>
+
+                    <tr>
+
+                        <th>
+                            Visitor
+                        </th>
+
+                        <th>
+                            Action
+                        </th>
+
+                        <th>
+                            User
+                        </th>
+
+                        <th>
+                            Date / Time
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+
+                    {% for log in logs[:5] %}
+
+
+                    <tr>
+
+                        <td>
+                            {{ log.visitor.name }}
+                        </td>
+
+                        <td>
+                            {{ log.action }}
+                        </td>
+
+                        <td>
+                            {{ log.user.name }}
+                        </td>
+
+                        <td>
+                            {{ log.timestamp.strftime("%d/%m/%Y %I:%M %p") }}
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+
+                    <tr>
+
+                        <td colspan="4">
+                            No recent activity.
+                        </td>
+
+                    </tr>
+
+
+                    {% endfor %}
+
+
+                    </tbody>
+
+
+                </table>
+
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+</body>
+
+</html>

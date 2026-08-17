@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Host Dashboard</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="sidebar-logo">
+                V
+            </div>
+
+            <div>
+                <h2>VisitorFlow</h2>
+                <p>Host Panel</p>
+            </div>
+
+        </div>
+
+        <nav class="sidebar-menu">
+
+            <a
+                href="{{ url_for('main.host_dashboard') }}"
+                class="active"
+            >
+                Dashboard
+            </a>
+
+        </nav>
+
+        <a
+            href="{{ url_for('auth.logout') }}"
+            class="sidebar-logout"
+        >
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <div class="topbar">
+
+            <div>
+                <h1>Host Dashboard</h1>
+                <p>Visitors assigned to you.</p>
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="admin-avatar">
+                    {{ current_user.name[0] }}
+                </div>
+
+                <div>
+                    <strong>{{ current_user.name }}</strong>
+                    <span>Host</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- STATS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>Total Visitors</p>
+                <h2>{{ visitors|length }}</h2>
+                <span>Assigned to you</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Pending</p>
+
+                <h2>
+                    {{ visitors
+                       |selectattr("status", "equalto", "pending")
+                       |list
+                       |length }}
+                </h2>
+
+                <span>Waiting for approval</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Approved</p>
+
+                <h2>
+                    {{ visitors
+                       |selectattr("status", "equalto", "approved")
+                       |list
+                       |length }}
+                </h2>
+
+                <span>Approved visitors</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Completed</p>
+
+                <h2>
+                    {{ visitors
+                       |selectattr("status", "equalto", "checked_out")
+                       |list
+                       |length }}
+                </h2>
+
+                <span>Finished visits</span>
+            </div>
+
+        </section>
+
+
+        <!-- VISITOR TABLE -->
+        <section class="visitor-panel">
+
+            <div class="visitor-panel-header">
+
+                <div>
+                    <h2>My Visitors</h2>
+                    <p>Approve or deny visitors assigned to you.</p>
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table class="visitor-table">
+
+                    <thead>
+
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Purpose</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                    {% for visitor in visitors %}
+
+                    <tr>
+
+                        <td>{{ visitor.name }}</td>
+
+                        <td>
+                            {{ visitor.email or "-" }}
+                        </td>
+
+                        <td>
+                            {{ visitor.phone or "-" }}
+                        </td>
+
+                        <td>
+                            {{ visitor.purpose }}
+                        </td>
+
+                        <td>
+
+                            {% if visitor.status == "pending" %}
+
+                            <span class="status waiting-status">
+                                Pending
+                            </span>
+
+                            {% elif visitor.status == "approved" %}
+
+                            <span class="status checked-in">
+                                Approved
+                            </span>
+
+                            {% elif visitor.status == "denied" %}
+
+                            <span class="status checked-out">
+                                Denied
+                            </span>
+
+                            {% elif visitor.status == "checked_in" %}
+
+                            <span class="status checked-in">
+                                Checked In
+                            </span>
+
+                            {% elif visitor.status == "checked_out" %}
+
+                            <span class="status checked-out">
+                                Completed
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if visitor.status == "pending" %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'main.approve_visitor',
+                                    visitor_id=visitor.id
+                                ) }}"
+                                style="display:inline;"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="check-in-btn"
+                                >
+                                    Approve
+                                </button>
+
+                            </form>
+
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'main.deny_visitor',
+                                    visitor_id=visitor.id
+                                ) }}"
+                                style="display:inline;"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="check-out-btn"
+                                >
+                                    Deny
+                                </button>
+
+                            </form>
+
+
+                            {% elif visitor.status == "approved" %}
+
+                            <button class="disabled-btn" disabled>
+                                Approved
+                            </button>
+
+
+                            {% elif visitor.status == "denied" %}
+
+                            <button class="disabled-btn" disabled>
+                                Denied
+                            </button>
+
+
+                            {% elif visitor.status == "checked_in" %}
+
+                            <button class="disabled-btn" disabled>
+                                Visitor Inside
+                            </button>
+
+
+                            {% else %}
+
+                            <button class="disabled-btn" disabled>
+                                Completed
+                            </button>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6">
+                            No visitors assigned to you.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

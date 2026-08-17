@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reports</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="sidebar-logo">
+                V
+            </div>
+
+            <div>
+                <h2>VisitorFlow</h2>
+                <p>Admin Panel</p>
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-menu">
+
+            <a href="{{ url_for('main.dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.add_visitor') }}">
+                Add Visitor
+            </a>
+
+            <a href="{{ url_for('main.check_in_out') }}">
+                Check In / Out
+            </a>
+
+            <a href="{{ url_for('main.visit_logs') }}">
+                Visit Logs
+            </a>
+
+            <a href="{{ url_for('main.users') }}">
+                Users
+            </a>
+
+            <a
+                href="{{ url_for('main.reports') }}"
+                class="active"
+            >
+                Reports
+            </a>
+
+        </nav>
+
+
+        <a
+            href="{{ url_for('auth.logout') }}"
+            class="sidebar-logout"
+        >
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <div class="topbar">
+
+            <div>
+                <h1>Reports</h1>
+                <p>View real visitor statistics.</p>
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="admin-avatar">
+                    {{ current_user.name[0] }}
+                </div>
+
+                <div>
+                    <strong>{{ current_user.name }}</strong>
+                    <span>Admin</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- REPORT CARDS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>Total Visitors</p>
+                <h2>{{ total_visitors }}</h2>
+                <span>All visitor records</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Pending</p>
+                <h2>{{ pending_count }}</h2>
+                <span>Waiting for approval</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Approved</p>
+                <h2>{{ approved_count }}</h2>
+                <span>Approved visitors</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Currently Inside</p>
+                <h2>{{ checked_in_count }}</h2>
+                <span>Checked-in visitors</span>
+            </div>
+
+        </section>
+
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>Checked Out</p>
+                <h2>{{ checked_out_count }}</h2>
+                <span>Completed visits</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Denied</p>
+                <h2>{{ denied_count }}</h2>
+                <span>Denied visits</span>
+            </div>
+
+        </section>
+
+
+        <!-- VISITOR REPORT TABLE -->
+        <section class="visitor-panel">
+
+            <div class="visitor-panel-header">
+
+                <div>
+                    <h2>Visitor Report</h2>
+                    <p>All visitor records stored in the database.</p>
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table class="visitor-table">
+
+                    <thead>
+
+                    <tr>
+                        <th>Name</th>
+                        <th>Host</th>
+                        <th>Purpose</th>
+                        <th>Status</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                    {% for visitor in visitors %}
+
+                    <tr>
+
+                        <td>{{ visitor.name }}</td>
+
+                        <td>{{ visitor.host.name }}</td>
+
+                        <td>{{ visitor.purpose }}</td>
+
+                        <td>
+                            {{ visitor.status|replace("_", " ")|title }}
+                        </td>
+
+                        <td>
+
+                            {% if visitor.check_in_time %}
+
+                                {{ visitor.check_in_time.strftime("%I:%M %p") }}
+
+                            {% else %}
+
+                                -
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if visitor.check_out_time %}
+
+                                {{ visitor.check_out_time.strftime("%I:%M %p") }}
+
+                            {% else %}
+
+                                -
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6">
+                            No visitor records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

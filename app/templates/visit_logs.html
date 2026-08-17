@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Visit Logs</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="sidebar-logo">
+                V
+            </div>
+
+            <div>
+                <h2>VisitorFlow</h2>
+                <p>{{ current_user.role|title }} Panel</p>
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-menu">
+
+            <a href="{{ url_for('main.dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.add_visitor') }}">
+                Add Visitor
+            </a>
+
+            <a href="{{ url_for('main.check_in_out') }}">
+                Check In / Out
+            </a>
+
+            <a
+                href="{{ url_for('main.visit_logs') }}"
+                class="active"
+            >
+                Visit Logs
+            </a>
+
+            {% if current_user.role == "admin" %}
+
+            <a href="{{ url_for('main.users') }}">
+                Users
+            </a>
+
+            <a href="{{ url_for('main.reports') }}">
+                Reports
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+
+        <a
+            href="{{ url_for('auth.logout') }}"
+            class="sidebar-logout"
+        >
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <div class="topbar">
+
+            <div>
+                <h1>Visit Logs</h1>
+                <p>View visitor activity history.</p>
+            </div>
+
+
+            <div class="admin-profile">
+
+                <div class="admin-avatar">
+                    {{ current_user.name[0] }}
+                </div>
+
+                <div>
+                    <strong>{{ current_user.name }}</strong>
+                    <span>{{ current_user.role|title }}</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- LOG TABLE -->
+        <section class="visitor-panel">
+
+            <div class="visitor-panel-header">
+
+                <div>
+                    <h2>Visitor Activity</h2>
+                    <p>All recorded visitor actions.</p>
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table class="visitor-table">
+
+                    <thead>
+
+                    <tr>
+                        <th>Visitor</th>
+                        <th>Action</th>
+                        <th>Performed By</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                    {% for log in logs %}
+
+                    <tr>
+
+                        <td>
+                            {{ log.visitor.name }}
+                        </td>
+
+                        <td>
+                            {{ log.action }}
+                        </td>
+
+                        <td>
+                            {{ log.user.name }}
+                        </td>
+
+                        <td>
+                            {{ log.timestamp.strftime("%d/%m/%Y") }}
+                        </td>
+
+                        <td>
+                            {{ log.timestamp.strftime("%I:%M %p") }}
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="5">
+                            No visit logs available.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

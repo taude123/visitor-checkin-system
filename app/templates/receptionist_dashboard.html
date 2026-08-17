@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Receptionist Dashboard</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="sidebar-logo">
+                V
+            </div>
+
+            <div>
+                <h2>VisitorFlow</h2>
+                <p>Receptionist Panel</p>
+            </div>
+
+        </div>
+
+        <nav class="sidebar-menu">
+
+            <a
+                href="{{ url_for('main.receptionist_dashboard') }}"
+                class="active"
+            >
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.add_visitor') }}">
+                Add Visitor
+            </a>
+
+            <a href="{{ url_for('main.check_in_out') }}">
+                Check In / Out
+            </a>
+
+            <a href="{{ url_for('main.visit_logs') }}">
+                Visit Logs
+            </a>
+
+        </nav>
+
+        <a
+            href="{{ url_for('auth.logout') }}"
+            class="sidebar-logout"
+        >
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <!-- TOP BAR -->
+        <div class="topbar">
+
+            <div>
+                <h1>Receptionist Dashboard</h1>
+                <p>Manage visitors and check-in activity.</p>
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="admin-avatar">
+                    {{ current_user.name[0] }}
+                </div>
+
+                <div>
+                    <strong>{{ current_user.name }}</strong>
+                    <span>Receptionist</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- STAT CARDS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>Total Visitors</p>
+                <h2>{{ visitors|length }}</h2>
+                <span>Registered visitors</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Waiting</p>
+
+                <h2>
+                    {{ visitors
+                       |selectattr("status", "equalto", "pending")
+                       |list
+                       |length }}
+                </h2>
+
+                <span>Waiting for approval/check-in</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Currently Inside</p>
+
+                <h2>
+                    {{ visitors
+                       |selectattr("status", "equalto", "checked_in")
+                       |list
+                       |length }}
+                </h2>
+
+                <span>Active visitors</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Checked Out</p>
+
+                <h2>
+                    {{ visitors
+                       |selectattr("status", "equalto", "checked_out")
+                       |list
+                       |length }}
+                </h2>
+
+                <span>Completed visits</span>
+            </div>
+
+        </section>
+
+
+        <!-- VISITOR TABLE -->
+        <section class="visitor-panel">
+
+            <div class="visitor-panel-header">
+
+                <div>
+                    <h2>Visitors</h2>
+                    <p>Visitors saved in the system.</p>
+                </div>
+
+                <a
+                    href="{{ url_for('main.add_visitor') }}"
+                    class="new-visitor-btn"
+                >
+                    + Add Visitor
+                </a>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table class="visitor-table">
+
+                    <thead>
+
+                    <tr>
+                        <th>Name</th>
+                        <th>Host</th>
+                        <th>Purpose</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                    {% for visitor in visitors %}
+
+                    <tr>
+
+                        <td>
+                            {{ visitor.name }}
+                        </td>
+
+                        <td>
+                            {{ visitor.host.name }}
+                        </td>
+
+                        <td>
+                            {{ visitor.purpose }}
+                        </td>
+
+                        <td>
+                            {{ visitor.phone or "-" }}
+                        </td>
+
+                        <td>
+
+                            {% if visitor.status == "pending" %}
+
+                            <span class="status waiting-status">
+                                Pending
+                            </span>
+
+                            {% elif visitor.status == "approved" %}
+
+                            <span class="status waiting-status">
+                                Approved
+                            </span>
+
+                            {% elif visitor.status == "checked_in" %}
+
+                            <span class="status checked-in">
+                                Checked In
+                            </span>
+
+                            {% elif visitor.status == "checked_out" %}
+
+                            <span class="status checked-out">
+                                Checked Out
+                            </span>
+
+                            {% elif visitor.status == "denied" %}
+
+                            <span class="status checked-out">
+                                Denied
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="5">
+                            No visitors have been added yet.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

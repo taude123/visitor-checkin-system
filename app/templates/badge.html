@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Visitor Badge</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="visitor-badge">
+
+    <div class="badge-header">
+
+        <div class="sidebar-logo">
+            V
+        </div>
+
+        <h2>
+            VisitorFlow
+        </h2>
+
+    </div>
+
+
+    <p class="badge-label">
+        VISITOR PASS
+    </p>
+
+
+    <h1>
+        {{ visitor.name }}
+    </h1>
+
+
+    <p>
+        <strong>Host:</strong>
+
+        {{ visitor.host.name }}
+    </p>
+
+
+    <p>
+        <strong>Purpose:</strong>
+
+        {{ visitor.purpose }}
+    </p>
+
+
+    <p>
+        <strong>Status:</strong>
+
+        {{ visitor.status
+           |replace("_", " ")
+           |title }}
+    </p>
+
+
+    {% if visitor.check_in_time %}
+
+    <p>
+
+        <strong>
+            Check In:
+        </strong>
+
+        {{ visitor.check_in_time.strftime("%I:%M %p") }}
+
+    </p>
+
+    {% endif %}
+
+
+    <button
+        onclick="window.print()"
+        class="new-visitor-btn no-print"
+    >
+        Print Badge
+    </button>
+
+
+    <a
+        href="{{ url_for('main.check_in_out') }}"
+        class="cancel-btn no-print"
+    >
+        Back
+    </a>
+
+</div>
+
+</body>
+
+</html>

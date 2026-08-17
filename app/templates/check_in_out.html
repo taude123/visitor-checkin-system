@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Check In / Out</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="sidebar-logo">
+                V
+            </div>
+
+            <div>
+
+                <h2>
+                    VisitorFlow
+                </h2>
+
+                <p>
+                    {{ current_user.role|title }} Panel
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-menu">
+
+            <a href="{{ url_for('main.dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.add_visitor') }}">
+                Add Visitor
+            </a>
+
+            <a
+                href="{{ url_for('main.check_in_out') }}"
+                class="active"
+            >
+                Check In / Out
+            </a>
+
+            <a href="{{ url_for('main.visit_logs') }}">
+                Visit Logs
+            </a>
+
+            {% if current_user.role == "admin" %}
+
+            <a href="{{ url_for('main.users') }}">
+                Users
+            </a>
+
+            <a href="{{ url_for('main.reports') }}">
+                Reports
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+
+        <a
+            href="{{ url_for('auth.logout') }}"
+            class="sidebar-logout"
+        >
+            Logout
+        </a>
+
+    </aside>
+
+
+
+    <!-- MAIN -->
+
+    <main class="dashboard-main">
+
+
+        <div class="topbar">
+
+            <div>
+
+                <h1>
+                    Check In / Out
+                </h1>
+
+                <p>
+                    Manage visitor arrivals and departures.
+                </p>
+
+            </div>
+
+
+            <div class="admin-profile">
+
+                <div class="admin-avatar">
+
+                    {{ current_user.name[0] }}
+
+                </div>
+
+                <div>
+
+                    <strong>
+                        {{ current_user.name }}
+                    </strong>
+
+                    <span>
+                        {{ current_user.role|title }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- STATS -->
+
+        <section class="stats-grid">
+
+
+            <div class="stat-card">
+
+                <p>
+                    Pending
+                </p>
+
+                <h2>
+
+                    {{ visitors
+                       |selectattr("status", "equalto", "pending")
+                       |list
+                       |length }}
+
+                </h2>
+
+                <span>
+                    Waiting for host approval
+                </span>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>
+                    Approved
+                </p>
+
+                <h2>
+
+                    {{ visitors
+                       |selectattr("status", "equalto", "approved")
+                       |list
+                       |length }}
+
+                </h2>
+
+                <span>
+                    Ready to check in
+                </span>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>
+                    Currently Inside
+                </p>
+
+                <h2>
+
+                    {{ visitors
+                       |selectattr("status", "equalto", "checked_in")
+                       |list
+                       |length }}
+
+                </h2>
+
+                <span>
+                    Active visitors
+                </span>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>
+                    Checked Out
+                </p>
+
+                <h2>
+
+                    {{ visitors
+                       |selectattr("status", "equalto", "checked_out")
+                       |list
+                       |length }}
+
+                </h2>
+
+                <span>
+                    Completed visits
+                </span>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- TABLE -->
+
+        <section class="visitor-panel">
+
+            <div class="visitor-panel-header">
+
+                <div>
+
+                    <h2>
+                        Visitor Check In / Out
+                    </h2>
+
+                    <p>
+                        Manage approved and active visitors.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table class="visitor-table">
+
+
+                    <thead>
+
+                    <tr>
+
+                        <th>
+                            Visitor
+                        </th>
+
+                        <th>
+                            Host
+                        </th>
+
+                        <th>
+                            Purpose
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Check In
+                        </th>
+
+                        <th>
+                            Check Out
+                        </th>
+
+                        <th>
+                            Action
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+
+                    {% for visitor in visitors %}
+
+
+                    <tr>
+
+
+                        <td>
+                            {{ visitor.name }}
+                        </td>
+
+
+                        <td>
+                            {{ visitor.host.name }}
+                        </td>
+
+
+                        <td>
+                            {{ visitor.purpose }}
+                        </td>
+
+
+                        <td>
+
+
+                            {% if visitor.status == "pending" %}
+
+                            <span class="status waiting-status">
+                                Pending
+                            </span>
+
+
+                            {% elif visitor.status == "approved" %}
+
+                            <span class="status waiting-status">
+                                Approved
+                            </span>
+
+
+                            {% elif visitor.status == "checked_in" %}
+
+                            <span class="status checked-in">
+                                Checked In
+                            </span>
+
+
+                            {% elif visitor.status == "checked_out" %}
+
+                            <span class="status checked-out">
+                                Checked Out
+                            </span>
+
+
+                            {% elif visitor.status == "denied" %}
+
+                            <span class="status checked-out">
+                                Denied
+                            </span>
+
+
+                            {% endif %}
+
+
+                        </td>
+
+
+
+                        <!-- CHECK IN TIME -->
+
+                        <td>
+
+
+                            {% if visitor.check_in_time %}
+
+                            {{ visitor.check_in_time.strftime("%I:%M %p") }}
+
+                            {% else %}
+
+                            -
+
+                            {% endif %}
+
+
+                        </td>
+
+
+
+                        <!-- CHECK OUT TIME -->
+
+                        <td>
+
+
+                            {% if visitor.check_out_time %}
+
+                            {{ visitor.check_out_time.strftime("%I:%M %p") }}
+
+                            {% else %}
+
+                            -
+
+                            {% endif %}
+
+
+                        </td>
+
+
+
+                        <!-- ACTION -->
+
+                        <td>
+
+
+                            {% if visitor.status == "approved" %}
+
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'main.check_in',
+                                    visitor_id=visitor.id
+                                ) }}"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="check-in-btn"
+                                >
+                                    Check In
+                                </button>
+
+                            </form>
+
+
+
+                            {% elif visitor.status == "checked_in" %}
+
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'main.check_out',
+                                    visitor_id=visitor.id
+                                ) }}"
+                                style="display:inline;"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="check-out-btn"
+                                >
+                                    Check Out
+                                </button>
+
+                            </form>
+
+
+                            <a
+                                href="{{ url_for(
+                                    'main.visitor_badge',
+                                    visitor_id=visitor.id
+                                ) }}"
+                                class="action-btn"
+                            >
+                                Print Badge
+                            </a>
+
+
+
+                            {% elif visitor.status == "pending" %}
+
+
+                            <button
+                                class="disabled-btn"
+                                disabled
+                            >
+                                Awaiting Approval
+                            </button>
+
+
+
+                            {% elif visitor.status == "denied" %}
+
+
+                            <button
+                                class="disabled-btn"
+                                disabled
+                            >
+                                Denied
+                            </button>
+
+
+
+                            {% else %}
+
+
+                            <button
+                                class="disabled-btn"
+                                disabled
+                            >
+                                Completed
+                            </button>
+
+
+                            {% endif %}
+
+
+                        </td>
+
+
+                    </tr>
+
+
+                    {% else %}
+
+
+                    <tr>
+
+                        <td colspan="7">
+
+                            No visitors found.
+
+                        </td>
+
+                    </tr>
+
+
+                    {% endfor %}
+
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

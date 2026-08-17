@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Visitor Check-In System</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body class="login-page">
+
+<div class="login-container">
+
+    <!-- LEFT SIDE -->
+    <div class="login-left">
+
+        <div class="brand">
+            <div class="logo">V</div>
+
+            <div>
+                <h2>VisitorFlow</h2>
+                <p>Visitor Management System</p>
+            </div>
+        </div>
+
+        <div class="left-content">
+
+            <p class="small-title">
+                SMART VISITOR MANAGEMENT
+            </p>
+
+            <h1>
+                Welcome to a safer
+                workplace.
+            </h1>
+
+            <p class="description">
+                Manage visitors, check-ins and workplace
+                access from one simple dashboard.
+            </p>
+
+            <div class="feature">
+                <span>✓</span>
+                Fast visitor check-in
+            </div>
+
+            <div class="feature">
+                <span>✓</span>
+                Secure visitor records
+            </div>
+
+            <div class="feature">
+                <span>✓</span>
+                Easy check-in and check-out tracking
+            </div>
+
+            <div class="feature">
+                <span>✓</span>
+                Role-based dashboard access
+            </div>
+
+        </div>
+
+        <p class="left-footer">
+            Visitor Check-In System
+        </p>
+
+    </div>
+
+
+    <!-- RIGHT SIDE -->
+    <div class="login-right">
+
+        <div class="login-card">
+
+            <div class="mobile-logo">
+                V
+            </div>
+
+            <h1>Welcome back</h1>
+
+            <p class="login-subtitle">
+                Please enter your details to access your dashboard.
+            </p>
+
+
+            {% with messages = get_flashed_messages() %}
+
+                {% if messages %}
+
+                    {% for message in messages %}
+
+                        <div class="error-message">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            <form method="POST">
+
+                <div class="form-group">
+
+                    <label>Email Address</label>
+
+                    <div class="input-wrapper">
+
+                        
+
+                        <input
+                            type="email"
+                            name="email"
+                            placeholder="admin@gmail.com"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Password</label>
+
+                    <div class="input-wrapper">
+
+                        
+
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="login-options">
+
+                    <label class="remember">
+
+                        <input type="checkbox">
+
+                        Remember me
+
+                    </label>
+<a href="{{ url_for('auth.forgot_password') }}">
+    Forgot password?
+</a>
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="login-button"
+                >
+                    Sign In
+                </button>
+
+            </form>
+
+
+
+            <p class="secure-text">
+                🔒 Secure visitor management portal
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

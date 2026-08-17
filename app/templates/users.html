@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Management</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="sidebar-logo">
+                V
+            </div>
+
+            <div>
+                <h2>VisitorFlow</h2>
+                <p>Admin Panel</p>
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-menu">
+
+            <a href="{{ url_for('main.dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.add_visitor') }}">
+                Add Visitor
+            </a>
+
+            <a href="{{ url_for('main.check_in_out') }}">
+                Check In / Out
+            </a>
+
+            <a href="{{ url_for('main.visit_logs') }}">
+                Visit Logs
+            </a>
+
+            <a
+                href="{{ url_for('main.users') }}"
+                class="active"
+            >
+                Users
+            </a>
+
+            <a href="{{ url_for('main.reports') }}">
+                Reports
+            </a>
+
+        </nav>
+
+
+        <a
+            href="{{ url_for('auth.logout') }}"
+            class="sidebar-logout"
+        >
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+        <div class="topbar">
+
+            <div>
+                <h1>User Management</h1>
+                <p>View users and manage their roles.</p>
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="admin-avatar">
+                    {{ current_user.name[0] }}
+                </div>
+
+                <div>
+                    <strong>{{ current_user.name }}</strong>
+                    <span>Admin</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- STATS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>Total Users</p>
+                <h2>{{ users|length }}</h2>
+                <span>All system users</span>
+            </div>
+
+            <div class="stat-card">
+
+                <p>Admins</p>
+
+                <h2>
+                    {{ users
+                       |selectattr("role", "equalto", "admin")
+                       |list
+                       |length }}
+                </h2>
+
+                <span>Administrators</span>
+            </div>
+
+            <div class="stat-card">
+
+                <p>Receptionists</p>
+
+                <h2>
+                    {{ users
+                       |selectattr("role", "equalto", "receptionist")
+                       |list
+                       |length }}
+                </h2>
+
+                <span>Front desk users</span>
+            </div>
+
+            <div class="stat-card">
+
+                <p>Hosts</p>
+
+                <h2>
+                    {{ users
+                       |selectattr("role", "equalto", "host")
+                       |list
+                       |length }}
+                </h2>
+
+                <span>Employee hosts</span>
+            </div>
+
+        </section>
+
+
+        <!-- USER TABLE -->
+        <section class="visitor-panel">
+
+            <div class="visitor-panel-header">
+
+                <div>
+                    <h2>System Users</h2>
+                    <p>Users stored in the database.</p>
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table class="visitor-table">
+
+                    <thead>
+
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Current Role</th>
+                        <th>Created</th>
+                        <th>Change Role</th>
+                    </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                    {% for user in users %}
+
+                    <tr>
+
+                        <td>
+                            {{ user.name }}
+                        </td>
+
+                        <td>
+                            {{ user.email }}
+                        </td>
+
+                        <td>
+
+                            {% if user.role == "admin" %}
+
+                            <span class="role admin-role">
+                                Admin
+                            </span>
+
+                            {% elif user.role == "receptionist" %}
+
+                            <span class="role receptionist-role">
+                                Receptionist
+                            </span>
+
+                            {% else %}
+
+                            <span class="role host-role">
+                                Host
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ user.created_at.strftime("%d/%m/%Y") }}
+                        </td>
+
+                        <td>
+
+                            {% if user.id != current_user.id %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'main.update_role',
+                                    user_id=user.id
+                                ) }}"
+                            >
+
+                                <select name="role">
+
+                                    <option
+                                        value="admin"
+                                        {% if user.role == "admin" %}
+                                        selected
+                                        {% endif %}
+                                    >
+                                        Admin
+                                    </option>
+
+                                    <option
+                                        value="receptionist"
+                                        {% if user.role == "receptionist" %}
+                                        selected
+                                        {% endif %}
+                                    >
+                                        Receptionist
+                                    </option>
+
+                                    <option
+                                        value="host"
+                                        {% if user.role == "host" %}
+                                        selected
+                                        {% endif %}
+                                    >
+                                        Host
+                                    </option>
+
+                                </select>
+
+                                <button
+                                    type="submit"
+                                    class="action-btn"
+                                >
+                                    Update
+                                </button>
+
+                            </form>
+
+                            {% else %}
+
+                            <span>
+                                Current User
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="5">
+                            No users found.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

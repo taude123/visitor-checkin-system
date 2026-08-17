@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Visitor</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="sidebar-logo">
+                V
+            </div>
+
+            <div>
+                <h2>VisitorFlow</h2>
+                <p>Visitor Management</p>
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-menu">
+
+            <a href="{{ url_for('main.dashboard') }}">
+                Dashboard
+            </a>
+
+            <a
+                href="{{ url_for('main.add_visitor') }}"
+                class="active"
+            >
+                Add Visitor
+            </a>
+
+            <a href="{{ url_for('main.check_in_out') }}">
+                Check In / Out
+            </a>
+
+            <a href="{{ url_for('main.visit_logs') }}">
+                Visit Logs
+            </a>
+
+            {% if current_user.role == "admin" %}
+
+            <a href="{{ url_for('main.users') }}">
+                Users
+            </a>
+
+            <a href="{{ url_for('main.reports') }}">
+                Reports
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+
+        <a
+            href="{{ url_for('auth.logout') }}"
+            class="sidebar-logout"
+        >
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <div class="topbar">
+
+            <div>
+                <h1>Add New Visitor</h1>
+                <p>Enter visitor information below.</p>
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="admin-avatar">
+                    {{ current_user.name[0] }}
+                </div>
+
+                <div>
+                    <strong>{{ current_user.name }}</strong>
+                    <span>{{ current_user.role|title }}</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FORM -->
+        <section class="visitor-panel">
+
+            <div class="visitor-panel-header">
+
+                <div>
+                    <h2>Visitor Information</h2>
+                    <p>Complete the form to register a visitor.</p>
+                </div>
+
+            </div>
+
+
+            <form method="POST" class="visitor-form">
+
+                <!-- NAME -->
+                <div class="form-group">
+
+                    <label for="name">
+                        Full Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter visitor name"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- EMAIL -->
+                <div class="form-group">
+
+                    <label for="email">
+                        Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="visitor@email.com"
+                    >
+
+                </div>
+
+
+                <!-- PHONE -->
+                <div class="form-group">
+
+                    <label for="phone">
+                        Phone Number
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="Enter phone number"
+                    >
+
+                </div>
+
+
+                <!-- HOST -->
+                <div class="form-group">
+
+                    <label for="host_id">
+                        Person to Visit
+                    </label>
+
+                    <select
+                        id="host_id"
+                        name="host_id"
+                        required
+                    >
+
+                        <option value="">
+                            Select Host
+                        </option>
+
+
+                        {% for host in hosts %}
+
+                        <option value="{{ host.id }}">
+                            {{ host.name }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- PURPOSE -->
+                <div class="form-group full-width">
+
+                    <label for="purpose">
+                        Purpose of Visit
+                    </label>
+
+                    <textarea
+                        id="purpose"
+                        name="purpose"
+                        rows="4"
+                        placeholder="Enter purpose of visit"
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <!-- BUTTONS -->
+                <div class="form-actions full-width">
+
+                    <a
+                        href="{{ url_for('main.dashboard') }}"
+                        class="cancel-btn"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="new-visitor-btn"
+                    >
+                        Add Visitor
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>
